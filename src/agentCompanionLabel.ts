@@ -63,7 +63,9 @@ function formatCostAmount(cost: number, currency?: string): string {
 
 function formatTokenCount(total: number): string {
   if (total < 1000) return `${total} tok`;
-  if (total >= 999_950) {
+  // The k tier rounds to whole thousands from 100k up, so anything from 999.5k would print as
+  // "1000k"; switch to M at that point instead.
+  if (total >= 999_500) {
     const m = total / 1_000_000;
     const s = m >= 100 ? Math.round(m).toString() : m.toFixed(1).replace(/\.0$/, '');
     return `${s}M tok`;
