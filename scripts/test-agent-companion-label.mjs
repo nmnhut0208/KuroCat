@@ -222,3 +222,14 @@ test('agent status text: segment splitting', () => {
   // A known text inside a longer sentence is not translated.
   assert.equal(localizeAgentStatusText('还在写代码中…吗', en), '还在写代码中…吗');
 });
+
+test('agent usage meta: totals that round up to 1000k roll over to 1M instead of "1000k tok"', () => {
+  assert.equal(formatAgentUsageMeta({ inputTokens: 999_499 }), '999k tok');
+  assert.equal(formatAgentUsageMeta({ inputTokens: 999_500 }), '1M tok');
+  assert.equal(formatAgentUsageMeta({ inputTokens: 999_600 }), '1M tok');
+  assert.equal(formatAgentUsageMeta({ inputTokens: 999_949 }), '1M tok');
+  assert.equal(formatAgentUsageMeta({ inputTokens: 999_950 }), '1M tok');
+  // Same tier boundary one level down is already handled by the k tier.
+  assert.equal(formatAgentUsageMeta({ inputTokens: 999 }), '999 tok');
+  assert.equal(formatAgentUsageMeta({ inputTokens: 99_960 }), '100k tok');
+});
